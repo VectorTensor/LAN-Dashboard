@@ -24,6 +24,7 @@ export const protobufPackage = "download";
 export interface DownloadAnimeRequest {
   url: string;
   downloadPath: string;
+  downloadType: string;
 }
 
 export interface DownloadAnimeResponse {
@@ -78,7 +79,7 @@ export interface UnsetDownloadRequest {
 }
 
 function createBaseDownloadAnimeRequest(): DownloadAnimeRequest {
-  return { url: "", downloadPath: "" };
+  return { url: "", downloadPath: "", downloadType: "" };
 }
 
 export const DownloadAnimeRequest: MessageFns<DownloadAnimeRequest> = {
@@ -88,6 +89,9 @@ export const DownloadAnimeRequest: MessageFns<DownloadAnimeRequest> = {
     }
     if (message.downloadPath !== "") {
       writer.uint32(18).string(message.downloadPath);
+    }
+    if (message.downloadType !== "") {
+      writer.uint32(26).string(message.downloadType);
     }
     return writer;
   },
@@ -121,6 +125,14 @@ export const DownloadAnimeRequest: MessageFns<DownloadAnimeRequest> = {
             message.downloadPath = reader.string();
             continue;
           }
+          case 3: {
+            if (tag !== 26) {
+              break;
+            }
+
+            message.downloadType = reader.string();
+            continue;
+          }
         }
         if ((tag & 7) === 4 || tag === 0) {
           break;
@@ -141,6 +153,11 @@ export const DownloadAnimeRequest: MessageFns<DownloadAnimeRequest> = {
         : isSet(object.download_path)
         ? globalThis.String(object.download_path)
         : "",
+      downloadType: isSet(object.downloadType)
+        ? globalThis.String(object.downloadType)
+        : isSet(object.download_type)
+        ? globalThis.String(object.download_type)
+        : "",
     };
   },
 
@@ -152,6 +169,9 @@ export const DownloadAnimeRequest: MessageFns<DownloadAnimeRequest> = {
     if (message.downloadPath !== "") {
       obj.downloadPath = message.downloadPath;
     }
+    if (message.downloadType !== "") {
+      obj.downloadType = message.downloadType;
+    }
     return obj;
   },
 
@@ -162,6 +182,7 @@ export const DownloadAnimeRequest: MessageFns<DownloadAnimeRequest> = {
     const message = createBaseDownloadAnimeRequest();
     message.url = object.url ?? "";
     message.downloadPath = object.downloadPath ?? "";
+    message.downloadType = object.downloadType ?? "";
     return message;
   },
 };

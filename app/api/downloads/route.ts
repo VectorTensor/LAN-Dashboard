@@ -21,7 +21,7 @@ export async function GET(request: NextRequest) {
 export async function POST(request: NextRequest) {
   try {
     const body = await request.json();
-    const { filename, url, downloadPath } = body;
+    const { filename, url, downloadPath, downloadType } = body;
 
     if (!filename || !url) {
       return NextResponse.json(
@@ -31,7 +31,12 @@ export async function POST(request: NextRequest) {
     }
 
     // Perform server-side gRPC client call
-    const result = await createDownloadViaGrpc(filename, url, downloadPath || '');
+    const result = await createDownloadViaGrpc(
+      filename,
+      url,
+      downloadPath || '',
+      downloadType || 'anime'
+    );
 
     return NextResponse.json(result);
   } catch (error: any) {

@@ -141,7 +141,9 @@ async function updateCachedDownloadStatus(
 export async function createDownloadViaGrpc(
   filename: string,
   url: string,
-  downloadPath: string = ""
+  downloadPath: string = "",
+  downloadType: string = "anime",
+
 ): Promise<CreateDownloadResponse> {
   let client: DownloadServiceClient;
   let urlGrpc: string;
@@ -162,7 +164,7 @@ export async function createDownloadViaGrpc(
     const deadline = new Date(Date.now() + 5000); // 5s deadline
     let currentDownloadId = "";
     client.downloadAnime(
-      { url, downloadPath },
+      { url, downloadPath, downloadType},
       new grpc.Metadata(),
       { deadline },
       async (err: grpc.ServiceError | null, response?: DownloadAnimeResponse) => {

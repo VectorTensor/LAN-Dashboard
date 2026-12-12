@@ -18,6 +18,8 @@ import {
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 
+type DownloadType = "anime" | "manga" | "light novel" | "comic";
+
 interface DownloadItem {
   id: string;
   filename: string;
@@ -55,6 +57,7 @@ export function DownloadsPageClient() {
   const [filename, setFilename] = useState("");
   const [url, setUrl] = useState("");
   const [downloadPath, setDownloadPath] = useState("");
+  const [downloadType, setDownloadType] = useState<DownloadType>("anime");
   const [showAddForm, setShowAddForm] = useState(false);
   const [actionFilename, setActionFilename] = useState<string | null>(null);
 
@@ -90,7 +93,7 @@ export function DownloadsPageClient() {
       const res = await fetch("/api/downloads", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ filename, url, downloadPath }),
+        body: JSON.stringify({ filename, url, downloadPath, downloadType }),
       });
       const data: GrpcApiResponse = await res.json();
 
@@ -101,6 +104,7 @@ export function DownloadsPageClient() {
       setFilename("");
       setUrl("");
       setDownloadPath("");
+      setDownloadType("anime");
       setShowAddForm(false);
       await fetchDownloads();
     } catch (err) {
@@ -181,10 +185,10 @@ export function DownloadsPageClient() {
         <div>
           <h1 className="text-3xl font-bold text-white tracking-tight flex items-center gap-3">
             <Download className="text-purple-400" size={32} />
-           Anime Downloads
+           Downloads
           </h1>
           <p className="text-zinc-400 text-sm mt-1">
-           Download anime torrents for respecting anime.
+           Download anime torrents for respecting anime and manga.
           </p>
         </div>
 
@@ -204,7 +208,7 @@ export function DownloadsPageClient() {
             className="bg-purple-600 hover:bg-purple-500 text-white font-medium"
           >
             <Plus size={16} className="mr-2" />
-            New Anime Download
+            New Download
           </Button>
         </div>
       </div>
@@ -262,7 +266,7 @@ export function DownloadsPageClient() {
         >
           <h3 className="text-lg font-semibold text-white mb-4 flex items-center gap-2">
             <Plus size={18} className="text-purple-400" />
-            Dispatch Anime Download Request to Pegasus Service
+            Dispatch Anime media Download Request to Pegasus Service
           </h3>
           <form onSubmit={handleCreateDownload} className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
@@ -298,6 +302,20 @@ export function DownloadsPageClient() {
                 required
               />
             </div>
+            <div>
+              <label className="block text-xs font-medium text-zinc-400 mb-1">Download type</label>
+              <select
+                value={downloadType}
+                onChange={(e) => setDownloadType(e.target.value as DownloadType)}
+                className="w-full px-3 py-2 rounded-lg bg-zinc-900 border border-white/10 text-white text-sm focus:outline-none focus:border-purple-500"
+                required
+              >
+                <option value="anime">Anime</option>
+                <option value="manga">Manga</option>
+                <option value="light novel">Light novel</option>
+                <option value="comic">Comic</option>
+              </select>
+            </div>
             <div className="md:col-span-2 flex justify-end gap-3 mt-2">
               <Button
                 type="button"
@@ -328,7 +346,7 @@ export function DownloadsPageClient() {
           </div>
         ) : downloads.length === 0 ? (
           <Card className="glass border-white/10 text-center p-8 text-zinc-400">
-            No downloads available. Click New Anime Download to start one.
+            No downloads available. Click New Download to start one.
           </Card>
         ) : (
           downloads.map((item) => (
